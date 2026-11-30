@@ -1,0 +1,9 @@
+,banana,coconut,coffee,mango,muskmelon,orange,papaya,watermelon
+banana,20,0,0,0,0,0,0,0
+coconut,0,20,0,0,0,0,0,0
+coffee,0,0,20,0,0,0,0,0
+mango,0,0,0,20,0,0,0,0
+muskmelon,0,0,0,0,20,0,0,0
+orange,0,0,0,0,0,20,0,0
+papaya,0,0,0,0,0,0,20,0
+watermelon,0,0,0,0,0,0,0,20

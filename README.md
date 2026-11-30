@@ -8,7 +8,7 @@ dengan Forward Chaining dan Certainty Factor.
 
 ## Status
 - [x] Repositori dibuat
-- [ ] Dataset dikumpulkan
-- [ ] Model dilatih
+- [x] Dataset dikumpulkan
+- [x] Model dilatih
 - [ ] Aturan dibuat
 - [ ] Aplikasi dibuat
