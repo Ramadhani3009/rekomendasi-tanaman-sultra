@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from pipeline import muat_model, rekomendasikan
-from rules import (muat_basis_pengetahuan, CF_ATURAN_BERSTATUS, CF_ATURAN_TANPA_STATUS,
+from rules import (muat_basis_pengetahuan, daftar_kabupaten, CF_ATURAN_BERSTATUS, CF_ATURAN_TANPA_STATUS,
                    AMBANG_KANDIDAT, AMBANG_RENDAH)
 
 st.set_page_config(page_title="Rekomendasi Tanaman Sultra", page_icon="🌱", layout="wide")
@@ -19,10 +19,13 @@ def muat_semua():
 qda, nc = muat_semua()
 
 st.title("🌱 Rekomendasi Tanaman Perkebunan dan Hortikultura Sulawesi Tenggara")
-st.caption("QDA + Nearest Centroid → Forward Chaining + Certainty Factor. Dosis pupuk: tabel Konawe Selatan (Kementan).")
+st.caption("QDA + Nearest Centroid → Forward Chaining + Certainty Factor. Dosis pupuk: tabel rekomendasi Kementan per kabupaten/kota Sulawesi Tenggara.")
 
 # ---------- Panel samping: parameter yang boleh diubah ----------
 with st.sidebar:
+    st.header("Lokasi")
+    kab_list = daftar_kabupaten()
+    kabupaten = st.selectbox("Kabupaten/Kota", kab_list, index=kab_list.index("Konawe Selatan"))
     st.header("Parameter aturan")
     cf_s = st.slider("CF aturan (tabel mencantumkan status P/K)", 0.0, 1.0, CF_ATURAN_BERSTATUS, 0.05)
     cf_t = st.slider("CF aturan (status P/K tidak dicantumkan)", 0.0, 1.0, CF_ATURAN_TANPA_STATUS, 0.05)
@@ -46,7 +49,7 @@ with k3:
 
 masukan = {"N": N, "P": P, "K": K, "temperature": suhu, "humidity": lembap, "ph": ph, "rainfall": hujan}
 
-aturan = muat_basis_pengetahuan(cf_berstatus=cf_s, cf_tanpa_status=cf_t)
+aturan = muat_basis_pengetahuan(kabupaten=kabupaten, cf_berstatus=cf_s, cf_tanpa_status=cf_t)
 hasil, peringatan, jejak = rekomendasikan(masukan, qda, nc, aturan, amb_k, amb_r)
 
 # ---------- Keluaran ----------
@@ -62,7 +65,7 @@ for p in peringatan:
     st.warning(p)
 
 d = utama["dosis"]
-st.markdown("**Dosis pupuk (kg/ha, Konawe Selatan)**")
+st.markdown(f"**Dosis pupuk (kg/ha), {kabupaten}**")
 dosis = {"Urea": d["urea"], "SP-36": d["sp36"], "KCl": d["kcl"], "NPK 15-10-12": d["npk_15_10_12"]}
 for nama, kolom in [("Kieserite", "kieserite"), ("ZA", "za"), ("Dolomit", "dolomit"),
                     ("Urea (pasangan NPK)", "urea_majemuk"), ("KCl (pasangan NPK)", "kcl_majemuk"),

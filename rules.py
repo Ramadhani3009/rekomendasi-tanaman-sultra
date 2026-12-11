@@ -1,6 +1,6 @@
 """Basis pengetahuan dan mesin inferensi: Forward Chaining + Certainty Factor.
 
-Sumber aturan: tabel dosis pupuk Kabupaten Konawe Selatan (lihat data/dosis_konawe_selatan.csv
+Sumber aturan: tabel dosis pupuk 17 kabupaten/kota Sulawesi Tenggara (lihat data/dosis_sultra.csv
 dan DATA_SOURCES.md). Satu aturan per tanaman (R1-R8) + aturan tambahan (R9, R10).
 """
 import pandas as pd
@@ -23,15 +23,22 @@ def gabung_cf(cf1, cf2):
     return cf1 + cf2 * (1 - cf1)
 
 
-def muat_basis_pengetahuan(path="data/dosis_konawe_selatan.csv",
+def daftar_kabupaten(path="data/dosis_sultra.csv"):
+    return sorted(pd.read_csv(path)["kabupaten"].unique())
+
+
+def muat_basis_pengetahuan(path="data/dosis_sultra.csv", kabupaten="Konawe Selatan",
                            cf_berstatus=CF_ATURAN_BERSTATUS, cf_tanpa_status=CF_ATURAN_TANPA_STATUS):
     df = pd.read_csv(path)
+    df = df[df["kabupaten"] == kabupaten]
+    if df.empty:
+        raise ValueError(f"Kabupaten tidak ditemukan: {kabupaten}")
     aturan = []
     for i, baris in enumerate(df.to_dict("records"), start=1):
         berstatus = baris["status_P"] in ("Sedang", "Rendah", "Tinggi")
         kondisi = f"tanaman_kandidat = {baris['label_model']}"
         if berstatus:
-            kondisi += f" DAN status P = {baris['status_P']} DAN status K = {baris['status_K']} (Konawe Selatan)"
+            kondisi += f" DAN status P = {baris['status_P']} DAN status K = {baris['status_K']} ({kabupaten})"
         aturan.append({
             "id": f"R{i}",
             "label": baris["label_model"],

@@ -33,8 +33,9 @@ def rekomendasikan(masukan, qda, nc, aturan, ambang_kandidat=0.05, ambang_rendah
     X = pd.DataFrame([[masukan[k] for k in kolom]], columns=kolom)
     p_qda, p_nc = probabilitas_qda(qda, X), probabilitas_nc(nc, X)
 
-    # Dua model memberi bukti untuk tanaman yang sama -> digabung dengan rumus CF.
-    kandidat = {k: gabung_cf(p_qda.get(k, 0.0), p_nc.get(k, 0.0)) for k in p_qda}
+    # Dua model memberi bukti untuk tanaman yang sama -> skor dirata-ratakan.
+    # (Rumus CF1 + CF2(1 - CF1) tidak dipakai karena jenuh ke 1,0 bila salah satu model sangat yakin.)
+    kandidat = {k: (p_qda.get(k, 0.0) + p_nc.get(k, 0.0)) / 2 for k in p_qda}
     rekom, peringatan, jejak = forward_chaining(kandidat, aturan, ambang_kandidat, ambang_rendah)
 
     hasil = []
